@@ -85,3 +85,92 @@ for ax, img, title in zip(axes, images, titles):
 
 plt.tight_layout()
 plt.show()
+
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+
+images = [
+    image.astype(np.float32) / 255.0,
+    minmax_image,
+    unit_scaling
+]
+
+titles = [
+    "Original",
+    "Min-Max Normalization",
+    "Unit Scaling"
+]
+
+colors = ["blue", "green", "red"]
+
+for ax, img, title, color in zip(
+    axes, images, titles, colors
+):
+    ax.hist(
+        img.ravel(),
+        bins=256,
+        range=(0, 1),
+        color=color,
+        alpha=0.7
+    )
+
+    ax.set_title(title)
+    ax.set_xlabel("Pixel Intensity")
+    ax.set_ylabel("Frequency")
+    ax.set_xlim(0, 1)
+
+plt.tight_layout()
+plt.show()
+
+
+# Create a copy
+outlier_image = dark_image.copy()
+
+# Introduce one white pixel
+outlier_image[0, 0] = [255, 255, 255]
+
+print("Before outlier")
+print("Min:", np.min(dark_image))
+print("Max:", np.max(dark_image))
+
+print("After outlier")
+print("Min:", np.min(outlier_image))
+print("Max:", np.max(outlier_image))
+
+# Min-Max normalization
+outlier_normalized = (
+    (outlier_image - np.min(outlier_image)) /
+    (np.max(outlier_image) - np.min(outlier_image))
+)
+
+print("Without outlier STD:", np.std(minmax_image))
+print("With outlier STD:", np.std(outlier_normalized))
+
+fig, axes = plt.subplots(1, 3, figsize=(12, 6))
+
+axes[0].imshow(
+    cv2.cvtColor(minmax_image, cv2.COLOR_BGR2RGB)
+)
+
+axes[0].set_title("Min-Max Without Outlier")
+
+axes[1].imshow(
+    cv2.cvtColor(outlier_normalized, cv2.COLOR_BGR2RGB)
+)
+
+axes[1].set_title("Min-Max With One Outlier")
+
+axes[2].imshow(
+    cv2.cvtColor(outlier_image, cv2.COLOR_BGR2RGB)
+)
+
+axes[2].set_title("Outlier Image")
+
+
+
+
+for ax in axes:
+    ax.axis("off")
+
+plt.tight_layout()
+plt.show()
